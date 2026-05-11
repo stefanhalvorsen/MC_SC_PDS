@@ -12,12 +12,10 @@
 # documentation root, use os.path.abspath to make it absolute, like shown here.
 #
 from datetime import date
-from pathlib import Path
 
 import git
 
 import pydeseq2
-
 
 # -- Project information -----------------------------------------------------
 
@@ -50,6 +48,7 @@ extensions = [
     "sphinx_gallery.gen_gallery",
     "sphinx_autodoc_typehints",
     "sphinxcontrib.bibtex",
+    "sphinxcontrib.googleanalytics",
 ]
 
 
@@ -61,6 +60,9 @@ intersphinx_mapping = {
 }
 
 autosectionlabel_prefix_document = True
+
+## Google Analytics
+googleanalytics_id = "UA-83738774-2"
 
 # autodoc settings
 autodoc_default_options = {
@@ -111,6 +113,13 @@ napoleon_type_aliases = {
     "Inference": ":class:`Inference <pydeseq2.inference.Inference>`",
     "DefaultInference": ":class:`DefaultInference "
     "<pydeseq2.default_inference.DefaultInference>`",
+    # numpy short forms
+    "ndarray": ":class:`numpy.ndarray`",
+    "np.ndarray": ":class:`numpy.ndarray`",
+    # pandas short forms
+    "pd.DataFrame": ":class:`pandas.DataFrame`",
+    "pd.Series": ":class:`pandas.Series`",
+    "pandas.Index": ":class:`pandas.Index`",
 }
 
 # Add any paths that contain templates here, relative to this directory.
@@ -155,9 +164,7 @@ html_theme = "sphinx_rtd_theme"
 # documentation.
 #
 html_theme_options = {
-    "analytics_id": "UA-83738774-2",
     "logo_only": True,
-    "display_version": True,
 }
 
 # Add any paths that contain custom static files (such as style sheets) here,
@@ -228,9 +235,13 @@ epub_exclude_files = ["search.html"]
 # documentation for each type specified
 # The following elements are the link that auto doc were not able to do
 nitpick_ignore = [
-    ("py:class", "pd.Series"),
-    ("py:class", "pd.DataFrame"),
-    ("py:class", "ndarray"),
+    # anndata re-exports AnnData from a private submodule; autodoc resolves the
+    # runtime path for base-class references which intersphinx cannot remap.
+    ("py:class", "anndata._core.anndata.AnnData"),
+    # pandas re-exports DataFrame from pandas.core.frame, but intersphinx only
+    # knows the public path (pandas.DataFrame). autodoc resolves type annotations
+    # like `pd.DataFrame` to the internal module path at runtime.
+    ("py:class", "pandas.core.frame.DataFrame"),
     ("py:class", "numpy._typing._generic_alias.ScalarType"),
     ("py:class", "pydantic.main.BaseModel"),
     ("py:class", "torch.nn.modules.module.Module"),
@@ -256,14 +267,4 @@ current_commit = git.Repo(search_parent_directories=True).head.object.hexsha
 sphinx_gallery_conf = {
     "examples_dirs": "../../examples",  # path to your example scripts
     "gallery_dirs": "auto_examples",  # path to where to save gallery generated output
-    "binder": {
-        "org": "Owkin",
-        "repo": "PyDESeq2",
-        "branch": current_commit,  # Can be any branch, tag, or commit hash.
-        # Use a branch that hosts your docs.
-        "binderhub_url": "https://mybinder.org",  # public binderhub url
-        "dependencies": str(Path(__file__).parents[2] / "environment.yml"),
-        "notebooks_dir": "jupyter_notebooks",
-        "use_jupyter_lab": True,
-    },
 }
