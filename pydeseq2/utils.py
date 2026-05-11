@@ -775,7 +775,7 @@ def wald_test(
     H = np.linalg.inv(M + ridge_factor)
     Hc = H @ contrast
     # Evaluate standard error and Wald statistic
-    wald_se: float = np.sqrt(Hc.T @ M @ Hc)
+    wald_se: float = np.sqrt(Hc.T @ Hc)
 
     def greater(lfc_null):
         stat = contrast @ np.fmax((lfc - lfc_null) / wald_se, 0)
